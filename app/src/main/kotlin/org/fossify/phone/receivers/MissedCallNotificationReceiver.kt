@@ -7,15 +7,19 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.ContactsContract.PhoneLookup
+import android.telecom.PhoneAccount
 import android.telecom.TelecomManager
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import org.fossify.commons.extensions.notificationManager
 import org.fossify.phone.R
+import org.fossify.phone.activities.DialerActivity
 import org.fossify.phone.activities.MainActivity
+import org.fossify.phone.helpers.EXTRA_MISSED_CALL_CALLBACK
 
 class MissedCallNotificationReceiver : BroadcastReceiver() {
     @Suppress("DEPRECATION")
@@ -32,7 +36,13 @@ class MissedCallNotificationReceiver : BroadcastReceiver() {
         else context.getString(R.string.missed_calls_notification, count)
         val number = intent.getStringExtra(TelecomManager.EXTRA_NOTIFICATION_PHONE_NUMBER).orEmpty()
         val caller = if (count == 1 && number.isNotBlank()) findContactName(context, number) ?: number else null
-        val callback = intent.getParcelableExtra<PendingIntent>(EXTRA_CALL_BACK_INTENT)
+        val callback = if (count == 1 && number.isNotBlank() && intent.hasExtra(EXTRA_CALL_BACK_INTENT)) {
+            val dial = Intent(Intent.ACTION_CALL, Uri.fromParts(PhoneAccount.SCHEME_TEL, number, null), context, DialerActivity::class.java)
+                .putExtra(EXTRA_MISSED_CALL_CALLBACK, true)
+            PendingIntent.getActivity(context, NOTIFICATION_ID, dial, PendingIntent.FLAG_IMMUTABLE)
+        } else {
+            null
+        }
         val clear = intent.getParcelableExtra<PendingIntent>(EXTRA_CLEAR_MISSED_CALLS_INTENT)
         val open = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val openApp = PendingIntent.getActivity(context, NOTIFICATION_ID, open, PendingIntent.FLAG_IMMUTABLE)

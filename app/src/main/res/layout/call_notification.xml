@@ -146,7 +146,7 @@
             android:layout_width="0dp"
             android:layout_height="@dimen/call_notification_button_size"
             android:layout_weight="1"
-            android:background="@drawable/call_end_background"
+            android:background="@drawable/notification_call_end_background"
             android:padding="8dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_phone_down_vector" />

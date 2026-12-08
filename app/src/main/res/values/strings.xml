@@ -100,4 +100,8 @@
         Haven't found some strings? There's more at
         https://github.com/FossifyOrg/Commons/tree/master/commons/src/main/res
     -->
+    <string name="export_phone_backup">Export call history and blocked numbers</string>
+    <string name="phone_backup_saved">Call history and blocked numbers saved in Download/Fossify</string>
+    <string name="phone_backup_history_only">Call history saved. Blocked numbers export failed.</string>
+    <string name="phone_backup_blocked_only">Blocked numbers saved. Call history export failed.</string>
 </resources>

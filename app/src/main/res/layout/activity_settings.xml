@@ -463,7 +463,7 @@
                     style="@style/SettingsTextLabelStyle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/export_call_history" />
+                    android:text="@string/export_phone_backup" />
 
             </RelativeLayout>
 

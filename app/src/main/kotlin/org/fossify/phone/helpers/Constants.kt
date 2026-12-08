@@ -27,6 +27,7 @@ val tabsList = arrayListOf(TAB_CONTACTS, TAB_FAVORITES, TAB_CALL_HISTORY)
 private const val PATH = "org.fossify.phone.action."
 const val ACCEPT_CALL = PATH + "ACCEPT_CALL"
 const val DECLINE_CALL = PATH + "DECLINE_CALL"
+const val EXTRA_MISSED_CALL_CALLBACK = "org.fossify.phone.extra.MISSED_CALL_CALLBACK"
 const val TOGGLE_CALL_SPEAKER = PATH + "TOGGLE_CALL_SPEAKER"
 const val TOGGLE_CALL_MICROPHONE = PATH + "TOGGLE_CALL_MICROPHONE"
 

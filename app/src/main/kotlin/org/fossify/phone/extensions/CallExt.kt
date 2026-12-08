@@ -24,6 +24,7 @@ import org.fossify.phone.BuildConfig
 import org.fossify.phone.activities.DialerActivity
 import org.fossify.phone.activities.SimpleActivity
 import org.fossify.phone.dialogs.SelectSIMDialog
+import org.fossify.phone.helpers.EXTRA_MISSED_CALL_CALLBACK
 
 private fun BaseSimpleActivity.launchCallIntent(recipient: String, handle: PhoneAccountHandle? = null) {
     handlePermission(PERMISSION_CALL_PHONE) { granted ->
@@ -123,7 +124,9 @@ fun SimpleActivity.getHandleToUse(
         if (it) {
             val customHandle = config.getCustomSIM(phoneNumber)
             when {
-                forceSimSelector -> showSelectSimDialog(phoneNumber, callback)
+                forceSimSelector || (
+                    intent?.getBooleanExtra(EXTRA_MISSED_CALL_CALLBACK, false) == true && areMultipleSIMsAvailable()
+                ) -> showSelectSimDialog(phoneNumber, callback)
                 intent?.hasExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE) == true -> {
                     callback(intent.getParcelableExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE)!!)
                 }

@@ -12,12 +12,17 @@ import org.fossify.commons.dialogs.ChangeDateTimeFormatDialog
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.baseConfig
 import org.fossify.commons.extensions.beVisibleIf
+import org.fossify.commons.extensions.getBlockedNumbers
 import org.fossify.commons.extensions.getFontSizeText
 import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.updateTextColors
 import org.fossify.commons.extensions.viewBinding
+import org.fossify.commons.helpers.BlockedNumbersExporter
+import org.fossify.commons.helpers.ExportResult
+import org.fossify.commons.helpers.PERMISSION_WRITE_STORAGE
+import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.helpers.FONT_SIZE_EXTRA_LARGE
 import org.fossify.commons.helpers.FONT_SIZE_LARGE
 import org.fossify.commons.helpers.FONT_SIZE_MEDIUM
@@ -35,19 +40,19 @@ import org.fossify.commons.helpers.isTiramisuPlus
 import org.fossify.commons.models.RadioItem
 import org.fossify.phone.R
 import org.fossify.phone.databinding.ActivitySettingsBinding
-import org.fossify.phone.dialogs.ExportCallHistoryDialog
 import org.fossify.phone.dialogs.ManageVisibleTabsDialog
 import org.fossify.phone.extensions.canLaunchAccountsConfiguration
 import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.launchAccountsConfiguration
 import org.fossify.phone.helpers.RecentsHelper
+import org.fossify.phone.helpers.backupTimestamp
+import org.fossify.phone.helpers.writeBackup
 import org.fossify.phone.models.RecentCall
 import java.util.Locale
 import kotlin.system.exitProcess
 
 class SettingsActivity : SimpleActivity() {
     companion object {
-        private const val CALL_HISTORY_FILE_TYPE = "application/json"
         private val IMPORT_CALL_HISTORY_FILE_TYPES = buildList {
             add("application/json")
             if (!isQPlus()) {
@@ -65,15 +70,6 @@ class SettingsActivity : SimpleActivity() {
                 importCallHistory(uri)
             }
         }
-
-    private val saveDocument = registerForActivityResult(ActivityResultContracts.CreateDocument(CALL_HISTORY_FILE_TYPE)) { uri ->
-        if (uri != null) {
-            toast(R.string.exporting)
-            RecentsHelper(this).getRecentCalls(queryLimit = Int.MAX_VALUE) { recents ->
-                exportCallHistory(recents, uri)
-            }
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -386,8 +382,45 @@ class SettingsActivity : SimpleActivity() {
 
     private fun setupCallsExport() {
         binding.settingsExportCallsHolder.setOnClickListener {
-            ExportCallHistoryDialog(this) { filename ->
-                saveDocument.launch("$filename.json")
+            if (isQPlus()) {
+                exportPhoneBackup()
+            } else {
+                handlePermission(PERMISSION_WRITE_STORAGE) { granted ->
+                    if (granted) exportPhoneBackup()
+                }
+            }
+        }
+    }
+
+    private fun exportPhoneBackup() {
+        val timestamp = backupTimestamp()
+        toast(R.string.exporting)
+        RecentsHelper(this).getRecentCalls(queryLimit = Int.MAX_VALUE) { recents ->
+            ensureBackgroundThread {
+                val historySaved = runCatching {
+                    writeBackup("call_history_${timestamp}.json", "application/json") { output ->
+                        output.write(Json.encodeToString(recents).toByteArray(Charsets.UTF_8))
+                        true
+                    }
+                }.getOrDefault(false)
+
+                val blockedSaved = runCatching {
+                    val numbers = getBlockedNumbers()
+                    writeBackup("blocked_numbers_${timestamp}.txt", "text/plain") { output ->
+                        var result = ExportResult.EXPORT_FAIL
+                        BlockedNumbersExporter.exportBlockedNumbers(numbers, output) { result = it }
+                        result == ExportResult.EXPORT_OK
+                    }
+                }.getOrDefault(false)
+
+                toast(
+                    when {
+                        historySaved && blockedSaved -> R.string.phone_backup_saved
+                        historySaved -> R.string.phone_backup_history_only
+                        blockedSaved -> R.string.phone_backup_blocked_only
+                        else -> R.string.exporting_failed
+                    }
+                )
             }
         }
     }
@@ -420,24 +453,6 @@ class SettingsActivity : SimpleActivity() {
             toast(R.string.invalid_file_format)
         } catch (e: Exception) {
             showErrorToast(e)
-        }
-    }
-
-    private fun exportCallHistory(recents: List<RecentCall>, uri: Uri) {
-        if (recents.isEmpty()) {
-            toast(R.string.no_entries_for_exporting)
-        } else {
-            try {
-                val outputStream = contentResolver.openOutputStream(uri)!!
-
-                val jsonString = Json.encodeToString(recents)
-                outputStream.use {
-                    it.write(jsonString.toByteArray())
-                }
-                toast(R.string.exporting_successful)
-            } catch (e: Exception) {
-                showErrorToast(e)
-            }
         }
     }
 }

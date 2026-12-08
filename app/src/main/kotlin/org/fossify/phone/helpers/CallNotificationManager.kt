@@ -166,7 +166,12 @@ class CallNotificationManager(private val context: Context) {
                     setViewLayoutMargin(R.id.notification_actions_holder, RemoteViews.MARGIN_TOP, gap, TypedValue.COMPLEX_UNIT_DIP)
                     if (usesXiaomiNotificationPanel) {
                         setViewPadding(R.id.notification_holder, 0, dpToPx(2f), 0, dpToPx(2f))
-                        setActionSize(height = 48f, iconPadding = 8f)
+                        // Dialing and ringing keep a status line, so reserve its space in the collapsed panel.
+                        if (isActive) {
+                            setActionSize(height = 48f, iconPadding = 8f)
+                        } else {
+                            setActionSize(height = 40f, iconPadding = 6f)
+                        }
                     } else {
                         setActionSize(height = 32f, iconPadding = 4f)
                     }

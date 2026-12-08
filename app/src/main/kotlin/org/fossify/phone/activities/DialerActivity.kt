@@ -10,7 +10,9 @@ import android.widget.Toast
 import org.fossify.commons.extensions.*
 import org.fossify.commons.helpers.REQUEST_CODE_SET_DEFAULT_DIALER
 import org.fossify.phone.R
+import org.fossify.phone.extensions.clearMissedCalls
 import org.fossify.phone.extensions.getHandleToUse
+import org.fossify.phone.helpers.EXTRA_MISSED_CALL_CALLBACK
 
 class DialerActivity : SimpleActivity() {
     private var callNumber: Uri? = null
@@ -49,6 +51,9 @@ class DialerActivity : SimpleActivity() {
                         putBoolean(TelecomManager.EXTRA_START_CALL_WITH_VIDEO_STATE, false)
                         putBoolean(TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, false)
                         telecomManager.placeCall(callNumber, this)
+                    }
+                    if (intent.getBooleanExtra(EXTRA_MISSED_CALL_CALLBACK, false)) {
+                        clearMissedCalls()
                     }
                 }
                 finish()

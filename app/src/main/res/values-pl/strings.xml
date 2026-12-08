@@ -81,4 +81,8 @@
     <string name="call_notification_channel">Status połączenia</string>
     <string name="call_notification_channel_high_priority">Status połączenia (wysoki priorytet)</string>
     <string name="calling_accounts">Konta telefoniczne</string>
+    <string name="export_phone_backup">Eksportuj historię połączeń i zablokowane numery</string>
+    <string name="phone_backup_saved">Historię połączeń i zablokowane numery zapisano w Download/Fossify</string>
+    <string name="phone_backup_history_only">Zapisano historię połączeń. Eksport zablokowanych numerów nie powiódł się.</string>
+    <string name="phone_backup_blocked_only">Zapisano zablokowane numery. Eksport historii połączeń nie powiódł się.</string>
 </resources>
